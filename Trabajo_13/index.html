@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 13 · El laboratorio de prompts (Grupo 3)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: var(--surface);
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 { font-size: 1.9rem; color: #0f172a; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--muted); font-size: 1rem; }
+
+    .scenario-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      margin-bottom: 2rem;
+    }
+
+    .scenario-box ul { margin-left: 1.2rem; margin-top: 0.4rem; }
+
+    h2 {
+      font-size: 1.35rem;
+      color: #0f172a;
+      margin-top: 2.4rem;
+      margin-bottom: 0.8rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 { font-size: 1.05rem; color: #334155; margin-top: 1.4rem; margin-bottom: 0.6rem; }
+    p { margin-bottom: 0.9rem; }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1.1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      margin-bottom: 1rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0 1.5rem 0;
+    }
+
+    .evidence-card {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .evidence-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .evidence-card figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0;
+      font-size: 0.95rem;
+    }
+
+    th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .num { text-align: center; font-weight: 600; }
+
+    .tag-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    ul.check-list { margin-left: 1.3rem; margin-bottom: 1rem; }
+    ul.check-list li { margin-bottom: 0.65rem; }
+
+    .conclusion-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .word-count { font-size: 0.8rem; color: var(--muted); text-align: right; margin-top: 0.5rem; }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .gallery { grid-template-columns: 1fr; }
+      .container { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Módulo 13 · Aplicaciones e ingeniería de prompts · Grupo 3</span>
+      <h1>Práctica 13. El laboratorio de prompts</h1>
+      <p class="subtitle">Comparativa iterativa de técnicas de prompting y verificación de resultados entre Gemma 4 12B y Gemini.</p>
+    </header>
+
+    <div class="scenario-box">
+      <strong>Configuración del Grupo 3:</strong>
+      <ul>
+        <li><strong>Escenario:</strong> Menú semanal para una familia de cuatro personas con una persona celíaca y presupuesto ajustado.</li>
+        <li><strong>Restricción obligatoria:</strong> Presupuesto máximo de 110 € a la semana, incluyendo pollo, salmón y arroz.</li>
+        <li><strong>Modelos evaluados:</strong> Gemma 4 12B (<code>gemma-4-12b-it-qat</code>) y Gemini.</li>
+      </ul>
+    </div>
+
+    <h2>1. Prompt débil</h2>
+    <p>Instrucción inicial breve sin contexto de comensales ni formato definido (en Gemma 4 12B requirió una repregunta para especificar que era para 4 personas).</p>
+    <pre>hazme un menu para personas celiacas con presupuesto de 110 euros maximos. Que tenga pollo, arroz y salmón</pre>
+
+    <h3>Respuestas en Gemma 4 12B</h3>
+    <div class="gallery">
+      <figure class="evidence-card">
+        <img src="Trabajo/1.jpg" alt="Prompt débil en Gemma 4 12B - Primera respuesta" />
+        <figcaption>1 · Respuesta inicial (asume 2 personas) y repregunta para 4 personas</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/2.jpg" alt="Prompt débil en Gemma 4 12B - Respuesta corregida a 4 personas" />
+        <figcaption>2 · Lista de la compra (95 €–105 €) y menú semanal para 4 personas</figcaption>
+      </figure>
+    </div>
+
+    <h3>Respuestas en Gemini</h3>
+    <div class="gallery">
+      <figure class="evidence-card">
+        <img src="Trabajo/14.jpg" alt="Prompt débil en Gemini - Lista de la compra parte 1" />
+        <figcaption>3 · Lista de la compra estimada (~96 €) por categorías</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/15.jpg" alt="Prompt débil en Gemini - Lista de la compra parte 2" />
+        <figcaption>4 · Desglose de despensa y total estimado (~96,70 €)</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/16.jpg" alt="Prompt débil en Gemini - Menú y consejos" />
+        <figcaption>5 · Propuesta de menú (5 días) y consejos contra contaminación cruzada</figcaption>
+      </figure>
+    </div>
+
+    <h2>2. Prompt estructurado (R-T-F con restricciones)</h2>
+    <p>Reescritura aplicando estructura Rol-Tarea-Formato con restricciones explícitas de presupuesto máximo e ingredientes obligatorios.</p>
+    <pre>Rol: Eres un nutricionista un restaurante.
+Tarea: Crea un menú para 4 personas las cuales una de ellas es celiaca.
+Formato: Haz una tabla con los dias de la semana (de lunes a domingo)
+Restricciones: Tienes de presupuesto máximo a la semana 110 euros, los tres alimentos que debe contener el menú es: Arroz, pollo y salmón</pre>
+
+    <h3>Respuestas en Gemma 4 12B</h3>
+    <div class="gallery">
+      <figure class="evidence-card">
+        <img src="Trabajo/3.jpg" alt="Prompt RTF en Gemma 4 12B - Estrategia y tabla" />
+        <figcaption>6 · Estrategia nutricional y tabla semanal de Lunes a Viernes</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/4.jpg" alt="Prompt RTF en Gemma 4 12B - Tabla completa" />
+        <figcaption>7 · Tabla completa Lunes-Domingo y cabecera del presupuesto</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/5.jpg" alt="Prompt RTF en Gemma 4 12B - Desglose y notas" />
+        <figcaption>8 · Desglose estimado (~105 €) y notas de seguridad celíaca</figcaption>
+      </figure>
+    </div>
+
+    <h3>Respuestas en Gemini</h3>
+    <div class="gallery">
+      <figure class="evidence-card">
+        <img src="Trabajo/17.jpg" alt="Prompt RTF en Gemini - Menú Lunes a Sábado" />
+        <figcaption>9 · Menú semanal detallado (Lunes a Sábado)</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/18.jpg" alt="Prompt RTF en Gemini - Domingo, presupuesto y protocolo" />
+        <figcaption>10 · Domingo, desglose semanal (~103,50 €) y protocolo en cocina</figcaption>
+      </figure>
+    </div>
+
+    <h2>3. Meta-prompt</h2>
+    <h3>3.1. Petición inicial de meta-prompt</h3>
+    <pre>Necesito diseñar un menú semanal para celiacos para 4 personas el problema es que solo tengo 110 euros de presupuesto semanal, me gustaría que tuviese: pollo, salmón y arroz. Hazme las preguntas que necesites y despues de contestar todas las preguntas generame el mejor promt posible.</pre>
+
+    <h3>3.2. Cuestionario interactivo (3 pasos)</h3>
+    <div class="gallery">
+      <figure class="evidence-card">
+        <img src="Trabajo/6.jpg" alt="Meta-prompt Paso 1" />
+        <figcaption>11 · Paso 1/3: Selección de comidas y cenas (todos los días)</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/7.jpg" alt="Meta-prompt Paso 2" />
+        <figcaption>12 · Paso 2/3: Ninguna otra restricción alimentaria</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/8.jpg" alt="Meta-prompt Paso 3" />
+        <figcaption>13 · Paso 3/3: Recetas rápidas y sencillas para diario</figcaption>
+      </figure>
+    </div>
+
+    <h3>3.3. Prompt optimizado generado por el asistente</h3>
+    <pre>Actúa como un chef experto en nutrición y economía doméstica, especializado en dietas sin gluten (celiaquía estricta). Diseña un menú semanal completo y una lista de la compra optimizada para 4 personas con un presupuesto máximo estricto de 110 euros.
+
+Requisitos específicos:
+1. Sin Gluten Estricto: Cero trazas de gluten, evitando contaminación cruzada y priorizando alimentos naturalmente sin gluten (o etiquetados sin gluten económicos).
+2. Ingredientes Obligatorios: Debe incluir pollo, salmón y arroz como elementos principales en varias de las preparaciones de la semana.
+3. Estructura de Comidas: Cubrir almuerzos (comidas) y cenas para los 7 días de la semana (14 menús en total para 4 personas).
+4. Estilo de Cocina: Recetas rápidas, sencillas, aptas para el día a día y con un cocinado ágil.
+5. Presupuesto y Eficiencia (110 €):
+- Incluye una lista de la compra detallada agrupada por secciones (frutería, carnicería, pescadería, supermercado).
+- Proporciona estimaciones de precios realistas y ajustadas para no superar los 110 € en total.
+- Aprovecha ingredientes base para minimizar desperdicios (por ejemplo, reutilizar caldos o sobras de arroz/pollo).
+
+Formato de salida requerido:
+- Tabla resumen del menú semanal (Comidas y Cenas de Lunes a Domingo).
+- Lista de la compra con cantidades y costes aproximados.
+- 3 o 4 pautas básicas de seguridad alimentaria para evitar la contaminación cruzada por celiaquía en la cocina casera.</pre>
+
+    <div class="gallery">
+      <figure class="evidence-card">
+        <img src="Trabajo/9.jpg" alt="Prompt generado por el asistente" />
+        <figcaption>14 · Prompt completo generado tras responder al cuestionario</figcaption>
+      </figure>
+    </div>
+
+    <h3>3.4. Ejecución del Meta-prompt en Gemma 4 12B</h3>
+    <div class="gallery">
+      <figure class="evidence-card">
+        <img src="Trabajo/10.jpg" alt="Meta-prompt en Gemma 4 12B - Tabla y carnicería" />
+        <figcaption>15 · Menú semanal (14 comidas) y sección Carnicería/Pescadería</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/11.jpg" alt="Meta-prompt en Gemma 4 12B - Frutería y despensa" />
+        <figcaption>16 · Desglose de Frutería/Verdulería y Supermercado/Despensa</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/12.jpg" alt="Meta-prompt en Gemma 4 12B - Total y estrategias" />
+        <figcaption>17 · Total estimado (108,50 €) y estrategias de aprovechamiento</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/13.jpg" alt="Meta-prompt en Gemma 4 12B - Pautas de seguridad" />
+        <figcaption>18 · Pautas de seguridad alimentaria (celiaquía estricta)</figcaption>
+      </figure>
+    </div>
+
+    <h2>4. Ejecución en el segundo asistente (Gemini)</h2>
+    <p>Ejecución exacta del mismo meta-prompt generado en el apartado 3.3 sobre Gemini para comparar la organización por lotes (<em>batch cooking</em>), la lista de la compra y los protocolos de seguridad.</p>
+    <div class="gallery">
+      <figure class="evidence-card">
+        <img src="Trabajo/19.jpg" alt="Meta-prompt en Gemini - Menú Lunes a Sábado" />
+        <figcaption>19 · Menú semanal (Lunes a Sábado) con aprovechamiento de sobras</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/20.jpg" alt="Meta-prompt en Gemini - Domingo y Frutería" />
+        <figcaption>20 · Domingo, Frutería/Verdulería (~22,50 €) y Carnicería (~23,00 €)</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/21.jpg" alt="Meta-prompt en Gemini - Pescadería y Despensa" />
+        <figcaption>21 · Pescadería/Congelados (~31,50 €) y Supermercado/Despensa (~27,50 €)</figcaption>
+      </figure>
+      <figure class="evidence-card">
+        <img src="Trabajo/22.jpg" alt="Meta-prompt en Gemini - Total y pautas" />
+        <figcaption>22 · Coste total estimado (104,50 €) y protocolo anti-trazas</figcaption>
+      </figure>
+    </div>
+
+    <h2>5. Rúbrica de evaluación</h2>
+    <p>Evaluación comparativa (puntuación de 1 a 5 en cada criterio, sobre un total de 20 puntos):</p>
+
+    <h3>Resultados en Gemma 4 12B</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo de respuesta</th>
+          <th class="num">Adaptada</th>
+          <th class="num">Cumple restricciones</th>
+          <th class="num">Formato</th>
+          <th class="num">Cifras coherentes</th>
+          <th class="num">Total (/20)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Prompt Débil</td><td class="num">3</td><td class="num">5</td><td class="num">3</td><td class="num">3</td><td class="num">14</td></tr>
+        <tr><td>Prompt RTF</td><td class="num">3</td><td class="num">5</td><td class="num">4</td><td class="num">4</td><td class="num">16</td></tr>
+        <tr><td>Meta-Prompt</td><td class="num">4</td><td class="num">5</td><td class="num">5</td><td class="num">4</td><td class="num">18</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Resultados en Gemini</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo de respuesta</th>
+          <th class="num">Adaptada</th>
+          <th class="num">Cumple restricciones</th>
+          <th class="num">Formato</th>
+          <th class="num">Cifras coherentes</th>
+          <th class="num">Total (/20)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Prompt Débil</td><td class="num">4</td><td class="num">5</td><td class="num">5</td><td class="num">4</td><td class="num">18</td></tr>
+        <tr><td>Prompt RTF</td><td class="num">3</td><td class="num">5</td><td class="num">3</td><td class="num">3</td><td class="num">14</td></tr>
+        <tr><td>Meta-Prompt</td><td class="num">4</td><td class="num">5</td><td class="num">5</td><td class="num">5</td><td class="num">19</td></tr>
+      </tbody>
+    </table>
+
+    <h2>6. Verificación de datos</h2>
+    <p>Comprobación de tres afirmaciones concretas generadas por los modelos (contrastando con cálculos exactos y fuentes externas fiables):</p>
+    <ul class="check-list">
+      <li>
+        <strong>Afirmación 1 (Suma del presupuesto del Meta-prompt en Gemini):</strong> El asistente desglosó cuatro secciones: Frutería y Verdulería (22,50 €), Carnicería (23,00 €), Pescadería y Congelados (31,50 €) y Supermercado/Despensa (27,50 €), afirmando un coste total de 104,50 €. Al sumar partida por partida (22,50 + 23,00 + 31,50 + 27,50), el resultado exacto es 104,50 €. <span class="tag-ok">Correcto</span>
+      </li>
+      <li>
+        <strong>Afirmación 2 (Precios reales de arroz y pollo en supermercado español):</strong> En el meta-prompt de Gemini se estima el arroz redondo/largo en 1,40 €/kg (2,80 € por 2 kg) y 2,5 kg de cuartos traseros/pollo troceado en 11,50 € (4,60 €/kg). Contrastado en la tienda online de <a href="https://tienda.mercadona.es/" target="_blank" rel="noopener">Mercadona</a>, el paquete de 1 kg de arroz redondo Hacendado cuesta ~1,30 € y los cuartos traseros de pollo rondan los 3,90 €–4,50 €/kg, por lo que las estimaciones son realistas. <span class="tag-ok">Correcto</span>
+      </li>
+      <li>
+        <strong>Afirmación 3 (Contaminación cruzada en especias y copos de avena):</strong> En la respuesta inicial de Gemma 4 12B se menciona una crema «sin copos de avena» y en el meta-prompt se advierte que las especias molidas pueden contener trazas. Según la <a href="https://celiacos.org/enfermedad-celiaca/tratamiento/" target="_blank" rel="noopener">Federación de Asociaciones de Celíacos de España (FACE)</a>, tanto las especias molidas como la avena tienen alto riesgo de contaminación cruzada en molienda y deben adquirirse exclusivamente con certificación «Sin gluten». <span class="tag-ok">Correcto</span>
+      </li>
+    </ul>
+
+    <h2>7. Comprobación específica del Grupo 3</h2>
+    <p>Verificación de tres productos incluidos en los menús mediante la guía y buscador de <a href="https://celiacos.org/" target="_blank" rel="noopener">FACE (Federación de Asociaciones de Celíacos de España)</a> y el etiquetado oficial de fabricante:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Producto del menú</th>
+          <th>Marca / Formato verificado</th>
+          <th>Fuente comprobada</th>
+          <th>Resultado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Arroz redondo / basmati</td>
+          <td>Arroz redondo Hacendado / SOS (sin aditivos)</td>
+          <td>Clasificación de alimentos genéricos <a href="https://celiacos.org/" target="_blank" rel="noopener">FACE</a> y etiquetado</td>
+          <td><span class="tag-ok">Apto</span> Alimento genérico naturalmente libre de gluten.</td>
+        </tr>
+        <tr>
+          <td>2. Caldo de verduras / pollo en brick</td>
+          <td>Caldo casero de pollo / verduras Gallina Blanca o Hacendado</td>
+          <td>Etiquetado oficial del envase (mención «Sin gluten»)</td>
+          <td><span class="tag-ok">Apto</span> Producto procesado certificado sin gluten; requiere revisión de etiqueta.</td>
+        </tr>
+        <tr>
+          <td>3. Taquitos de jamón serrano</td>
+          <td>Taquitos de jamón serrano Incarlopsa / Hacendado</td>
+          <td>Etiquetado nutricional y declaración de alérgenos</td>
+          <td><span class="tag-ok">Apto</span> Etiquetado expresamente «Sin gluten» (los embutidos loncheados o en tacos pueden llevar trazas si no se certifican).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>8. Conclusión</h2>
+    <div class="conclusion-box">
+      <p>
+        Según nuestra rúbrica, el meta-prompt obtuvo las puntuaciones más altas en ambos modelos: 18/20 en Gemma 4 12B y 19/20 en Gemini. En Gemma 4 12B la progresión fue constante (14 → 16 → 18 puntos), ya que el prompt débil asumió inicialmente un menú para dos personas y requirió corrección manual. En Gemini, el prompt débil logró 18/20 al incluir precios detallados desde el principio, mientras que el prompt RTF bajó a 14/20 al enfocarse en un entorno de restaurante y reducir el detalle de cantidades. El meta-prompt resolvió estas carencias al estructurar 14 comidas completas, compras por secciones y protocolos anti-trazas. Aunque ambos modelos cuadraron los presupuestos bajo los 110 €, la revisión manual sigue siendo indispensable para validar precios y etiquetas sin gluten.
+      </p>
+      <p class="word-count">Extensión: 129 palabras (límite máximo: 150 palabras).</p>
+    </div>
+
+    <h2>9. Uso de Inteligencia Artificial</h2>
+    <ul class="check-list">
+      <li><strong>Modelos empleados en la práctica:</strong> Gemma 4 12B (ejecución local) y Gemini (asistente en la nube) para generar las propuestas de menú, listas de la compra y el meta-prompt evaluado.</li>
+      <li><strong>Apoyo en documentación:</strong> Uso de asistente IA para maquetar la estructura HTML/CSS limpia de esta página web.</li>
+      <li><strong>Revisión humana:</strong> Todas las sumas presupuestarias, tablas de puntuación, comprobaciones de precios y verificaciones de seguridad alimentaria en FACE fueron revisadas y validadas manualmente por el grupo.</li>
+    </ul>
+
+    <footer>
+      Documentación técnica · Práctica 13 · Grupo 3
+    </footer>
+  </div>
+</body>
+</html>
