@@ -9,6 +9,7 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
+      --card-2: #0b1222;
       --border: #334155;
       --text: #e2e8f0;
       --muted: #94a3b8;
@@ -28,13 +29,10 @@
       padding: 2rem 1rem 4rem;
     }
 
-    .container {
-      max-width: 1050px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1100px; margin: 0 auto; }
 
     header {
-      margin-bottom: 2.5rem;
+      margin-bottom: 2rem;
       padding-bottom: 1.5rem;
       border-bottom: 1px solid var(--border);
     }
@@ -45,15 +43,12 @@
       margin-bottom: 0.4rem;
     }
 
-    header p {
-      color: var(--muted);
-      font-size: 0.98rem;
-    }
+    header p { color: var(--muted); font-size: 0.98rem; }
 
     .specs {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
+      gap: 0.55rem;
       margin-top: 1rem;
     }
 
@@ -62,7 +57,7 @@
       border: 1px solid var(--border);
       padding: 0.35rem 0.75rem;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text);
     }
 
@@ -74,31 +69,20 @@
       margin-bottom: 1.75rem;
     }
 
-    h2 {
-      font-size: 1.35rem;
-      margin-bottom: 0.75rem;
-      color: #f8fafc;
-    }
+    h2 { font-size: 1.35rem; margin-bottom: 0.6rem; color: #f8fafc; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 1rem; }
 
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 1.1rem;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
+    .table-wrap { overflow-x: auto; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 0.5rem;
+      margin-top: 0.4rem;
       font-size: 0.92rem;
     }
 
     th, td {
-      padding: 0.75rem 0.9rem;
+      padding: 0.75rem 0.85rem;
       text-align: left;
       border-bottom: 1px solid var(--border);
     }
@@ -109,9 +93,7 @@
       background: rgba(15, 23, 42, 0.45);
     }
 
-    tr:last-child td {
-      border-bottom: none;
-    }
+    tr:last-child td { border-bottom: none; }
 
     .status {
       display: inline-block;
@@ -120,7 +102,6 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
-
     .ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
     .warn { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
     .err { background: rgba(239, 68, 68, 0.15); color: var(--err); }
@@ -157,6 +138,130 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 1rem;
+    }
+
+    /* Filtros galería */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover { color: #f8fafc; border-color: var(--accent); }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Grid de capturas */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    figure.shot {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      cursor: zoom-in;
+    }
+
+    figure.shot:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    figure.shot.hidden { display: none; }
+
+    figure.shot img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      background: #020617;
+    }
+
+    figcaption {
+      padding: 0.65rem 0.85rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .tag {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 1.5rem;
+      z-index: 999;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 82vh;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox p {
+      margin-top: 0.85rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 1rem;
+      right: 1.25rem;
+      background: var(--card);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      width: 38px;
+      height: 38px;
+      font-size: 1.25rem;
+      cursor: pointer;
     }
 
     footer {
@@ -323,4 +428,160 @@
             </tr>
             <tr>
               <td><strong>Think ON</strong> (<em>Thought for 5.57 s</em>)</td>
-              <td><strong>12:15</strong>
+              <td><strong>12:15</strong> <span class="status ok">Correcta</span></td>
+              <td>75.29 tok/s</td>
+              <td>765</td>
+              <td>0.34 s</td>
+              <td>~10.2 s</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <canvas id="tokensChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <canvas id="timeChart"></canvas>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>Conclusión:</strong> En este problema sencillo ambos modos aciertan (<strong>12:15</strong>), pero activar <em>Think</em> genera más del doble de tokens (<strong>+107 %</strong>: 765 frente a 369) y casi duplica el tiempo total de respuesta (~10.2 s frente a ~5.4 s).
+      </div>
+    </section>
+
+    <!-- Galería ordenada con filtros y lightbox -->
+    <section>
+      <h2>5. Evidencias y capturas de LM Studio</h2>
+      <p class="subtitle">Haz clic en cualquier captura para ampliarla en pantalla completa. Puedes filtrar por apartado:</p>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">Todas (19)</button>
+        <button class="filter-btn" data-filter="benchmark">Benchmark</button>
+        <button class="filter-btn" data-filter="muestreo">1. Muestreo</button>
+        <button class="filter-btn" data-filter="documento">2. Documento</button>
+        <button class="filter-btn" data-filter="preset">3. Preset</button>
+        <button class="filter-btn" data-filter="experimento">4. Experimento P4</button>
+      </div>
+
+      <div class="gallery" id="gallery">
+        <!-- Benchmark (00:32 - 00:38) -->
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003246.png" alt="Benchmark — Ejecución 1 (00:32)" loading="lazy" /><figcaption><span>Ejecución 00:32</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003318.png" alt="Benchmark — Ejecución 2 (00:33)" loading="lazy" /><figcaption><span>Ejecución 00:33</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003400.png" alt="Benchmark — Ejecución 3 (00:34)" loading="lazy" /><figcaption><span>Ejecución 00:34</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003420.png" alt="Benchmark — Ejecución 4 (00:34)" loading="lazy" /><figcaption><span>Ejecución 00:34</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003441.png" alt="Benchmark — Ejecución 5 (00:34)" loading="lazy" /><figcaption><span>Ejecución 00:34</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003526.png" alt="Benchmark — Ejecución 6 (00:35)" loading="lazy" /><figcaption><span>Ejecución 00:35</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003611.png" alt="Benchmark — Ejecución 7 (00:36)" loading="lazy" /><figcaption><span>Ejecución 00:36</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003726.png" alt="Benchmark — Ejecución 8 (00:37)" loading="lazy" /><figcaption><span>Ejecución 00:37</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003751.png" alt="Benchmark — Ejecución 9 (00:37)" loading="lazy" /><figcaption><span>Ejecución 00:37</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003759.png" alt="Benchmark — Ejecución 10 (00:37)" loading="lazy" /><figcaption><span>Ejecución 00:37</span><span class="tag">Benchmark</span></figcaption></figure>
+        <figure class="shot" data-cat="benchmark"><img src="Captura de pantalla 2026-12-19 003807.png" alt="Benchmark — Ejecución 11 (00:38)" loading="lazy" /><figcaption><span>Ejecución 00:38</span><span class="tag">Benchmark</span></figcaption></figure>
+
+        <!-- Muestreo (00:51 - 00:55) -->
+        <figure class="shot" data-cat="muestreo"><img src="Captura de pantalla 2026-12-19 005127.png" alt="Muestreo — Temp 0.2 · Top K 64" loading="lazy" /><figcaption><span>Temp 0.2 · Top K 64</span><span class="tag">Muestreo</span></figcaption></figure>
+        <figure class="shot" data-cat="muestreo"><img src="Captura de pantalla 2026-12-19 005239.png" alt="Muestreo — Temp 1 · Top K 64" loading="lazy" /><figcaption><span>Temp 1 · Top K 64</span><span class="tag">Muestreo</span></figcaption></figure>
+        <figure class="shot" data-cat="muestreo"><img src="Captura de pantalla 2026-12-19 005415.png" alt="Muestreo — Temp 1.6 · Top K 64" loading="lazy" /><figcaption><span>Temp 1.6 · Top K 64</span><span class="tag">Muestreo</span></figcaption></figure>
+        <figure class="shot" data-cat="muestreo"><img src="Captura de pantalla 2026-12-19 005514.png" alt="Muestreo — Temp 1 · Top K 1" loading="lazy" /><figcaption><span>Temp 1 · Top K 1</span><span class="tag">Muestreo</span></figcaption></figure>
+
+        <!-- Documento (00:59) -->
+        <figure class="shot" data-cat="documento"><img src="Captura de pantalla 2026-12-19 005933.png" alt="Documento — reglamento_planetario.txt" loading="lazy" /><figcaption><span>Reglamento planetario</span><span class="tag">Documento</span></figcaption></figure>
+
+        <!-- Preset (01:08) -->
+        <figure class="shot" data-cat="preset"><img src="Captura de pantalla 2026-12-19 010854.png" alt="Preset — Tutor DAM en Java" loading="lazy" /><figcaption><span>Preset Tutor DAM</span><span class="tag">Preset</span></figcaption></figure>
+
+        <!-- Experimento P4 (01:10) -->
+        <figure class="shot" data-cat="experimento"><img src="Captura de pantalla 2026-12-19 011015.png" alt="Experimento P4 — Think OFF" loading="lazy" /><figcaption><span>P4 · Think OFF</span><span class="tag">Experimento</span></figcaption></figure>
+        <figure class="shot" data-cat="experimento"><img src="Captura de pantalla 2026-12-19 011029.png" alt="Experimento P4 — Think ON" loading="lazy" /><figcaption><span>P4 · Think ON</span><span class="tag">Experimento</span></figcaption></figure>
+      </div>
+    </section>
+
+    <footer>
+      Práctica 14 — Laboratorio de IA Local en LM Studio · 2º DAM
+    </footer>
+  </div>
+
+  <!-- Modal Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar">&times;</button>
+    <img id="lightboxImg" src="" alt="" />
+    <p id="lightboxCaption"></p>
+  </div>
+
+  <script>
+    // Gráficas Chart.js
+    const commonOptions = {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        title: { color: '#e2e8f0', font: { size: 14 } }
+      },
+      scales: {
+        x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+        y: { beginAtZero: true, ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } }
+      }
+    };
+
+    new Chart(document.getElementById('tokensChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Think OFF', 'Think ON'],
+        datasets: [{ data: [369, 765], backgroundColor: ['#38bdf8', '#a855f7'], borderRadius: 6 }]
+      },
+      options: {
+        ...commonOptions,
+        plugins: { ...commonOptions.plugins, title: { display: true, text: 'Tokens generados (P4)', color: '#e2e8f0' } }
+      }
+    });
+
+    new Chart(document.getElementById('timeChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Think OFF', 'Think ON'],
+        datasets: [{ data: [5.4, 10.2], backgroundColor: ['#22c55e', '#f59e0b'], borderRadius: 6 }]
+      },
+      options: {
+        ...commonOptions,
+        plugins: { ...commonOptions.plugins, title: { display: true, text: 'Tiempo total estimado (segundos)', color: '#e2e8f0' } }
+      }
+    });
+
+    // Filtros de la galería
+    const buttons = document.querySelectorAll('.filter-btn');
+    const shots = document.querySelectorAll('figure.shot');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        shots.forEach(shot => {
+          shot.classList.toggle('hidden', filter !== 'all' && shot.dataset.cat !== filter);
+        });
+      });
+    });
+
+    // Lightbox al hacer clic en cualquier captura
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+
+    shots.forEach(shot => {
+      shot.addEventListener('click', () => {
+        const img = shot.querySelector('img');
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightboxCaption.textContent = img.alt;
+        lightbox.classList.add('open');
+      });
+    });
+
+    function closeLightbox() { lightbox.classList.remove('open'); }
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+</body>
+</html>
